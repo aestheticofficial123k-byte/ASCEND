@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Phase 4: Validation Blueprints
+    
+    function isValidUser(data) {
+      return data.uid == request.auth.uid 
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 100
+        && data.email is string && data.email.size() <= 100
+        && (data.get('streakCount', 0) is int)
+        && (data.get('xp', 0) is int)
+        && (data.get('totalRepsWeek', 0) is int)
+        && (data.get('totalWorkouts', 0) is int)
+        && data.createdAt == (resource == null ? request.time : existing().createdAt);
+    }
+
+    function isValidWorkout(data) {
+      return data.userId == request.auth.uid
+        && (data.timestamp == request.time || data.timestamp is timestamp)
+        && data.exercises is list
+        && data.exercises.size() <= 50;
+    }
+
+    function isValidPR(data) {
+      return data.userId == request.auth.uid
+        && data.exerciseName is string
+        && data.value is number
+        && (data.date == request.time || data.date is timestamp);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId == request.auth.uid
+        && data.username is string
+        && data.streakCount is int
+        && data.xp is int
+        && data.totalRepsWeek is int;
+    }
+
+    // Resource Match Blocks
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'photoURL', 'streakCount', 'xp', 'lastWorkoutDate', 'totalRepsWeek', 'totalWorkouts', 'updatedAt']);
+      
+      match /workouts/{workoutId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWorkout(incoming());
+        allow update: if isOwner(userId) && isValidWorkout(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['exercises', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /prs/{exerciseId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidPR(incoming());
+      }
+    }
+
+    match /leaderboards/global/entries/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) && isValidLeaderboardEntry(incoming());
+    }
+  }
+}

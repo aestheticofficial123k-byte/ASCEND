@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and aggregate stats",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "streakCount": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "lastWorkoutDate": { "type": "string", "format": "date-time" },
+        "totalRepsWeek": { "type": "integer" },
+        "totalWorkouts": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "email", "streakCount", "totalRepsWeek", "createdAt", "updatedAt"]
+    },
+    "Workout": {
+      "title": "Workout Session",
+      "description": "A collection of exercises performed in one session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "sets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reps": { "type": "integer" },
+                    "weight": { "type": "number" },
+                    "duration": { "type": "integer" },
+                    "rpe": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "userId", "timestamp", "exercises"]
+    },
+    "PersonalRecord": {
+      "title": "Personal Record",
+      "description": "The best performance for a specific exercise",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "exerciseName": { "type": "string" },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "workoutId": { "type": "string" }
+      },
+      "required": ["userId", "exerciseName", "value", "unit", "date"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Summary of user performance for global ranking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "streakCount": { "type": "integer" },
+        "totalRepsWeek": { "type": "integer" },
+        "topExercise": { "type": "string" },
+        "topValue": { "type": "number" }
+      },
+      "required": ["userId", "username", "streakCount", "totalRepsWeek"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Main user documents"
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": "Workout",
+      "description": "Individual workout logs for a user"
+    },
+    "/users/{userId}/prs/{exerciseId}": {
+      "schema": "PersonalRecord",
+      "description": "Tracking PRs per exercise"
+    },
+    "/leaderboards/global/entries/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Publicly accessible leaderboard entries"
+    }
+  }
+}

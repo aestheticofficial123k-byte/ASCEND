@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-neon: #D60080;
+  --color-brand-blue: #D666D6;
+  --color-brand-dark: #0A0A0B;
+  --color-brand-card: #141416;
+  --color-brand-border: #232326;
+  --color-brand-purple: #B54DFF;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-dark text-white font-sans antialiased overflow-x-hidden;
+  }
+}
+
+.aura-low {
+  background: radial-gradient(circle at 50% -20%, rgba(214, 0, 128, 0.05) 0%, transparent 70%);
+}
+
+.aura-high {
+  background: radial-gradient(circle at 50% -20%, rgba(214, 0, 128, 0.1) 0%, transparent 70%),
+              radial-gradient(circle at 80% 20%, rgba(214, 102, 214, 0.05) 0%, transparent 50%);
+}
+
+.fitness-glass {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)];
+}
+
+.nav-glass {
+  @apply bg-brand-dark/80 backdrop-blur-2xl border-t border-brand-border md:border-b md:border-t-0;
+}
+
+.hud-card {
+  @apply bg-brand-card/50 backdrop-blur-md border border-brand-border shadow-2xl;
+}
+
+.glow-neon {
+  box-shadow: 0 0 20px rgba(214, 0, 128, 0.2);
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(214, 102, 214, 0.2);
+}
+
+.text-glow-neon {
+  text-shadow: 0 0 10px rgba(214, 0, 128, 0.5);
+}
+
+@keyframes xp-fill {
+  from { width: 0; }
+}
+
+.animate-xp {
+  animation: xp-fill 1s ease-out forwards;
+}
